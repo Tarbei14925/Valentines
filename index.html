@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Be Tarbei's Valentine?</title>
+    <style>
+        .footer-container {    width: 100%;    padding: 40px 0;    background-color: rgba(255, 255, 255, 0.1); /* Subtle background */    backdrop-filter: blur(5px); /* Professional glass effect */    margin-top: 50px;    border-top: 1px solid rgba(216, 27, 96, 0.2);}.footer-content {    text-align: center;    font-family: 'Segoe UI', sans-serif;}.footer-content p {    color: #555;    font-size: 1.1rem; /* Bigger */    font-weight: 600;  /* Bolder */    margin: 5px 0;}.footer-link {    color: #d81b60; /* Matches your theme color */    text-decoration: none;    font-weight: 700;    transition: all 0.3s ease;}.footer-link:hover {    color: #ff4081;    text-decoration: underline;    text-shadow: 0 0 10px rgba(233, 30, 99, 0.3);}
+        .pulse-emoji {
+                display: inline-block; /* Required for transform to work */
+                    animation: pulse 1.5s ease-in-out infinite;
+                }@keyframes pulse { 
+                       0% { 
+                               transform: scale(1);
+                                }    50% { 
+                                           transform: scale(1.2); /* Makes the emoji 20%
+                                            bigger */
+                                            }    100% {
+                                                        transform: scale(1);
+                                                        }
+                                                    }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #57a0ff 0%, #fa1ddc 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Floating hearts background */
+        .heart {
+            position: absolute;
+            font-size: 20px;
+            color: rgba(255, 255, 255, 0.3);
+            animation: float 6s infinite ease-in-out;
+            pointer-events: none;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+        }
+
+        .container {
+            perspective: 1000px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 3rem;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+            z-index: 10;
+            backdrop-filter: blur(10px);
+        }
+
+        .valentine-img {
+            transition: transform 0.5s ease;
+            transform-style: preserve-3d;
+            transform: rotateX(5deg)rotateY(5deg)scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        p {
+            color: #666;
+            font-size: 1.2rem;
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            position: relative;
+            min-height: 80px;
+        }
+
+        button {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            position: relative;
+        }
+
+        .yes-btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(245, 87, 108, 0.4);
+        }
+
+        .yes-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(245, 87, 108, 0.6);
+        }
+
+        .no-btn {
+            background: #e0e0e0;
+            color: #666;
+            position: absolute;
+            left: 50%;
+            transform: translateX(50px);
+            transition: all 0.2s ease;
+        }
+
+        .no-btn:hover {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        /* Success modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 3rem;
+            border-radius: 30px;
+            text-align: center;
+            animation: popIn 0.5s ease;
+            max-width: 400px;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            80% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .modal h2 {
+            color: #f5576c;
+            font-size: 2rem;
+            margin-bottom: 20px;
+        }
+
+        .modal p {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .hearts-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        .floating-heart {
+            position: absolute;
+            font-size: 30px;
+            animation: flyUp 1s ease-out forwards;
+        }
+
+        @keyframes flyUp {
+            0% { transform: translateY(0) scale(0); opacity: 1; }
+            100% { transform: translateY(-100vh) scale(1.5); opacity: 0; }
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 2rem; }
+            .container { padding: 2rem; }
+            button { padding: 12px 30px; font-size: 1rem; }
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+    <body oncontextmenu="return false;"></body>
+    <!-- Background floating hearts -->
+    <div id="background-hearts"></div>
+
+    <div class="main-wrapper" style="display:flex;flex-direction:column;align-items: center;">
+    
+    <div class="container">
+        <div class="valentine-img">💖</div>
+        <h1>You're the Logic to my Heart</h1>
+        <p>In a world of infinite data, you are the only result I'm looking for. You've successfully updated my world to version 2.0. Will you be my Valentine?</p>
+
+        <div class="buttons">
+            <button class="yes-btn" onclick="sayYes()">Access Granted! 💕</button>
+            <button class="no-btn" id="noBtn" onmouseover="moveButton()" onclick="moveButton()">No</button>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal" id="successModal">
+        <div class="modal-content">
+            <div style="font-size: 60px; margin-bottom: 20px;">🎉💕🌹</div>
+            <h2>Yay!</h2>
+            <p>See you on the 14th!<span class="pulse-emoji">✨🌹💌 </span>. ❤️</p>
+            <p style="font-size: 0.9rem; color: #999; margin-top: 20px;">(You didn't really have a choice anyway 😊)</p>
+        </div>
+    </div>
+
+    <div class="hearts-container" id="heartsContainer"></div>
+
+    <script>
+        const password = prompt("Enter the secret code to enter:");if (password !== "viq.tar.bei") {    alert("Access Denied!");    document.body.innerHTML = "<h1>Unauthorized Access</h1>";}
+        // Create background floating hearts
+        function createBackgroundHearts() {
+            const container = document.getElementById('background-hearts');
+            const heartSymbols = ['💕', '💖', '💗', '💓', '💝'];
+
+            setInterval(() => {
+                const heart = document.createElement('div');
+                heart.className = 'heart';
+                heart.textContent = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDuration = (Math.random() * 3 + 4) + 's';
+                heart.style.fontSize = (Math.random() * 20 + 10) + 'px';
+                container.appendChild(heart);
+
+                setTimeout(() => heart.remove(), 6000);
+            }, 800);
+        }
+
+        createBackgroundHearts();
+
+        // Move the "No" button when hovered or clicked
+        function moveButton() {
+            const btn = document.getElementById('noBtn');
+            const container = document.querySelector('.container');
+            const containerRect = container.getBoundingClientRect();
+
+            // Calculate random position within the container
+            const maxX = containerRect.width - btn.offsetWidth - 40;
+            const maxY = containerRect.height - btn.offsetHeight - 40;
+
+            const randomX = Math.random() * maxX - (maxX / 2);
+            const randomY = Math.random() * maxY - (maxY / 2);
+
+            btn.style.transform = `translate(${randomX}px, ${randomY}px)`;
+            btn.style.left = '50%';
+            btn.style.position = 'absolute';
+
+            // Add a funny message sometimes
+            const messages = ['Nice try! 😜', 'Too slow! ⚡', 'Catch me if you can! 🏃', 'Nope! 💅', 'Access Granted is better! 💖'];
+            if (Math.random() > 0.7) {
+                btn.textContent = messages[Math.floor(Math.random() * messages.length)];
+            }
+        }
+
+        // Celebration when Yes is clicked
+        function sayYes() {
+            // Show modal
+            document.getElementById('successModal').style.display = 'flex';
+
+            // Create flying hearts
+            const container = document.getElementById('heartsContainer');
+            const heartSymbols = ['❤️', '💕', '💖', '💗', '💓', '💝', '🌹'];
+
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.className = 'floating-heart';
+                    heart.textContent = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+                    heart.style.left = Math.random() * 100 + 'vw';
+                    heart.style.bottom = '0';
+                    heart.style.animationDelay = Math.random() * 0.5 + 's';
+                    container.appendChild(heart);
+
+                    setTimeout(() => heart.remove(), 1000);
+                }, i * 50);
+            }
+
+            // Confetti effect using emoji
+            setInterval(() => {
+                if (document.getElementById('successModal').style.display === 'flex') {
+                    const confetti = document.createElement('div');
+                    confetti.style.position = 'fixed';
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.top = '-50px';
+                    confetti.style.fontSize = '30px';
+                    confetti.style.animation = 'flyUp 3s linear forwards';
+                    confetti.textContent = ['🎊', '✨', '🎉', '💫'][Math.floor(Math.random() * 4)];
+                    document.body.appendChild(confetti);
+                    setTimeout(() => confetti.remove(), 3000);
+                }
+            }, 300);
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('successModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        }
+    </script>
+<!-- Footer -->
+
+<footer class="footer-container">
+    <div class="footer-content">        
+        <p class="copyright">&copy; 2026 Valentine's. All Rights Reserved.</p>
+        <p class="creator">Developed with ❤️ by<a href="https://github.com/Tarbei14925" class="footer-link" target="_blank"><i class="fab fa-github"></i> Victor Tarbei</a>
+        </p>    
+    </div>
+</footer>
+</body>
+</html>
